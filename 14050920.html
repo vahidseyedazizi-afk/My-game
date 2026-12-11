@@ -1,0 +1,530 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نردبان تلفظ - Daily Routine</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, Arial, sans-serif; user-select: none; }
+        body {
+            background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            color: white; padding-bottom: 320px; overflow-x: hidden;
+        }
+        .header {
+            width: 100%; max-width: 800px; padding: 12px 20px; display: flex; justify-content: space-between;
+            align-items: center; background: rgba(0,0,0,0.4); border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); font-size: 14px;
+        }
+        .header h1 { font-size: 18px; color: #ffd700; margin: 0; }
+        .stats { display: flex; gap: 15px; font-weight: bold; }
+        .stats span { color: #ffd700; }
+
+        .game-container {
+            position: relative; width: 100%; max-width: 700px; margin: 20px 0; padding: 20px 0;
+            background: rgba(255,255,255,0.02); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .ladder {
+            position: relative; width: 100%; padding: 40px 20px; display: flex; flex-direction: column-reverse;
+            align-items: center; gap: 8px;
+        }
+        .step {
+            position: relative; width: 90%; max-width: 500px; height: 45px; background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; display: flex; justify-content: center;
+            align-items: center; font-size: 13px; font-weight: bold; color: #ccc; transition: all 0.3s;
+        }
+        .step.completed { border-color: #2ecc71; background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+        .step.gold {
+            border-color: #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); background: rgba(255, 215, 0, 0.15);
+            color: #ffd700; animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+            to { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+        }
+        .character {
+            position: absolute; right: 5%; width: 50px; height: 70px;
+            transition: bottom 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); z-index: 50;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-end; bottom: 40px;
+        }
+        .char-head {
+            width: 26px; height: 26px; background: #ffdbac; border-radius: 50%; border: 2px solid #5d4037;
+            position: relative;
+        }
+        .char-hair {
+            position: absolute; top: -4px; width: 28px; height: 12px; background: #5d4037;
+            border-radius: 50% 50% 0 0;
+        }
+        .char-eye { position: absolute; top: 8px; width: 4px; height: 4px; background: #333; border-radius: 50%; }
+        .char-eye.left { left: 6px; }
+        .char-eye.right { right: 6px; }
+        .char-body {
+            width: 22px; height: 30px; background: #e74c3c; border-radius: 5px; margin-top: -2px;
+            border: 2px solid #c0392b;
+        }
+        .character.falling { animation: fallDown 1s forwards; }
+        @keyframes fallDown {
+            0% { transform: rotate(0deg) translateY(0); opacity: 1; }
+            100% { transform: rotate(360deg) translateY(300px); opacity: 0; }
+        }
+        .character.celebrating { animation: celebrate 0.4s infinite alternate; }
+        @keyframes celebrate {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-15px) scale(1.1); }
+        }
+
+        .question-panel {
+            width: 100%; max-width: 700px; background: rgba(30, 30, 50, 0.98);
+            border: 2px solid rgba(255, 215, 0, 0.4); border-radius: 20px 20px 0 0; padding: 20px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.8); position: fixed; bottom: 0; left: 50%;
+            transform: translateX(-50%); z-index: 200; backdrop-filter: blur(15px);
+        }
+        .question-text {
+            text-align: center; font-size: 16px; color: #ffd700; margin-bottom: 10px; font-weight: bold;
+        }
+        .word-display {
+            text-align: center; font-size: 32px; font-weight: bold; color: #fff; margin: 10px 0;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3); letter-spacing: 1px;
+        }
+        .word-meaning {
+            text-align: center; font-size: 16px; color: #00cec9; margin-bottom: 15px;
+        }
+        .controls {
+            display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 25px; font-size: 16px; font-weight: bold; border: none;
+            border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: Tahoma, Arial, sans-serif;
+        }
+        .btn-mic {
+            background: linear-gradient(135deg, #e74c3c, #c0392b); color: white;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        .btn-mic:hover { transform: scale(1.05); }
+        .btn-mic.listening {
+            background: linear-gradient(135deg, #f1c40f, #f39c12); color: #333;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(241, 196, 15, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(241, 196, 15, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(241, 196, 15, 0); }
+        }
+        .btn-repeat {
+            background: linear-gradient(135deg, #3498db, #2980b9); color: white;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            display: none;
+        }
+        .btn-repeat:hover { transform: scale(1.05); }
+        .btn-repeat.show { display: inline-block; }
+
+        .feedback {
+            text-align: center; font-size: 15px; font-weight: bold; min-height: 24px;
+            margin-bottom: 10px; transition: all 0.3s; line-height: 1.6;
+        }
+        .feedback.correct-text { color: #2ecc71; }
+        .feedback.wrong-text { color: #e74c3c; }
+
+        .start-screen {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 12, 41, 0.98);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2000; text-align: center; padding: 20px;
+        }
+        .start-screen h1 { font-size: 36px; color: #ffd700; margin-bottom: 20px; }
+        .start-screen p { font-size: 16px; color: #ccc; margin-bottom: 20px; line-height: 1.8; max-width: 500px; }
+        .start-screen input {
+            padding: 15px 20px; font-size: 18px; border-radius: 10px; border: 2px solid #ffd700;
+            background: rgba(255,255,255,0.1); color: white; text-align: center; margin-bottom: 20px;
+            width: 80%; max-width: 350px; font-family: Tahoma, Arial, sans-serif;
+        }
+        .start-btn {
+            padding: 18px 60px; font-size: 22px; font-weight: bold;
+            background: linear-gradient(135deg, #ffd700, #ff8c00); color: #333; border: none;
+            border-radius: 50px; cursor: pointer; box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+            transition: transform 0.2s;
+        }
+        .start-btn:hover { transform: scale(1.05); }
+        .warning-box {
+            background: rgba(231, 76, 60, 0.2); border: 2px solid #e74c3c; border-radius: 10px;
+            padding: 15px; margin-top: 15px; font-size: 13px; color: #ff7675; max-width: 400px;
+            text-align: right; line-height: 1.8; display: none;
+        }
+
+        .message-overlay {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            background: rgba(0,0,0,0.95); color: white; padding: 30px 40px; border-radius: 20px;
+            font-size: 20px; font-weight: bold; z-index: 1000; text-align: center; border: 3px solid #ffd700;
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.6); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none; max-width: 90%; width: 400px;
+        }
+        .message-overlay.show { transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+        .message-overlay h2 { margin: 0 0 15px 0; color: #ffd700; }
+        .message-overlay p { margin: 0 0 15px 0; font-size: 15px; color: #ccc; line-height: 1.8; }
+        .message-overlay button {
+            padding: 12px 30px; font-size: 16px; background: #ffd700; color: #333; border: none;
+            border-radius: 10px; cursor: pointer; font-weight: bold; font-family: Tahoma, Arial, sans-serif;
+        }
+        .message-overlay button:hover { background: #ffed4a; }
+        .final-stats {
+            text-align: right; font-size: 15px; line-height: 2; color: #fff;
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; margin: 15px 0;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        .final-stats span { color: #ffd700; font-weight: bold; }
+
+        @media (max-width: 600px) {
+            body { padding-bottom: 380px; }
+            .word-display { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🪜 نردبان تلفظ - Daily Routine</h1>
+        <div class="stats">
+            <span>پله: <span id="stepDisplay">۰/۲۴</span></span>
+            <span>امتیاز: <span id="scoreDisplay">۰</span></span>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="ladder" id="ladder">
+            <div class="character" id="character">
+                <div class="char-head">
+                    <div class="char-hair"></div>
+                    <div class="char-eye left"></div>
+                    <div class="char-eye right"></div>
+                </div>
+                <div class="char-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="question-panel">
+        <div class="question-text" id="questionText">کلمه را با صدای بلند تلفظ کنید</div>
+        <div class="word-display" id="wordDisplay">wake up</div>
+        <div class="word-meaning" id="wordMeaning"></div>
+        <div class="controls">
+            <button class="btn btn-mic" id="micBtn" onclick="startListening()">🎤 ضبط صدا</button>
+            <button class="btn btn-repeat" id="repeatBtn" onclick="repeatPronunciation()">🔊 تکرار تلفظ</button>
+        </div>
+        <div class="feedback" id="feedbackMsg"></div>
+    </div>
+
+    <div class="message-overlay" id="messageOverlay">
+        <h2 id="messageTitle">عنوان</h2>
+        <p id="messageText">متن</p>
+        <div id="messageButtons"></div>
+    </div>
+
+    <div class="start-screen" id="startScreen">
+        <h1>🪜 نردبان تلفظ</h1>
+        <p>
+            به بازی تلفظ خوش آمدی!<br>
+            روی دکمه میکروفون بزن و کلمه را با صدای بلند تلفظ کن.<br>
+            تلفظ درست: <strong style="color:#2ecc71;">+۳ امتیاز</strong> و بالا رفتن از پله<br>
+            تلفظ غلط: <strong style="color:#e74c3c;">-۱ امتیاز</strong> و سقوط به ابتدای مرحله
+        </p>
+        <input type="text" id="studentNameInput" placeholder="نام خود را وارد کنید..." autocomplete="off">
+        <button class="start-btn" onclick="startGame()">شروع بازی</button>
+        <div class="warning-box" id="warningBox">
+            ⚠️ <strong>توجه:</strong> برای استفاده از میکروفون، فایل را باید از طریق یک سرور محلی (مانند Live Server در VS Code) یا آدرس HTTPS باز کنید. باز کردن مستقیم فایل در مرورگر (file://) باعث مسدود شدن میکروفون می‌شود.
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            { en: "wake up", fa: "بیدار شدن" },
+            { en: "get up", fa: "از خواب بلند شدن" },
+            { en: "brush teeth", fa: "مسواک زدن" },
+            { en: "wash face", fa: "صورت را شستن" },
+            { en: "take a shower", fa: "دوش گرفتن" },
+            { en: "get dressed", fa: "لباس پوشیدن" },
+            { en: "eat breakfast", fa: "صبحانه خوردن" },
+            { en: "drink water", fa: "آب نوشیدن" },
+            { en: "go to work", fa: "به سر کار رفتن" },
+            { en: "go to school", fa: "به مدرسه رفتن" },
+            { en: "walk", fa: "راه رفتن" },
+            { en: "drive", fa: "رانندگی کردن" },
+            { en: "work", fa: "کار کردن" },
+            { en: "study", fa: "درس خواندن" },
+            { en: "read", fa: "خواندن" },
+            { en: "write", fa: "نوشتن" },
+            { en: "eat lunch", fa: "ناهار خوردن" },
+            { en: "cook", fa: "آشپزی کردن" },
+            { en: "clean", fa: "تمیز کردن" },
+            { en: "go shopping", fa: "خرید رفتن" },
+            { en: "exercise", fa: "ورزش کردن" },
+            { en: "eat dinner", fa: "شام خوردن" },
+            { en: "watch TV", fa: "تلویزیون تماشا کردن" },
+            { en: "go to bed", fa: "به رختخواب رفتن" }
+        ];
+
+        let currentStep = 0;
+        let score = 0;
+        let startTime = 0;
+        let studentName = "";
+        let isListening = false;
+        let recognition = null;
+        let isWrongAnimating = false;
+        const stepHeight = 53;
+
+        const ladder = document.getElementById('ladder');
+        const character = document.getElementById('character');
+        const wordDisplay = document.getElementById('wordDisplay');
+        const wordMeaning = document.getElementById('wordMeaning');
+        const questionText = document.getElementById('questionText');
+        const stepDisplay = document.getElementById('stepDisplay');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const micBtn = document.getElementById('micBtn');
+        const repeatBtn = document.getElementById('repeatBtn');
+        const startScreen = document.getElementById('startScreen');
+        const messageOverlay = document.getElementById('messageOverlay');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const messageButtons = document.getElementById('messageButtons');
+        const studentNameInput = document.getElementById('studentNameInput');
+        const warningBox = document.getElementById('warningBox');
+
+        function checkSecureContext() {
+            if (location.protocol === 'file:') warningBox.style.display = 'block';
+            else warningBox.style.display = 'none';
+        }
+        window.addEventListener('load', checkSecureContext);
+
+        function startGame() {
+            studentName = studentNameInput.value.trim();
+            if (!studentName) { alert('لطفاً نام خود را وارد کنید!'); return; }
+            startScreen.style.display = 'none';
+            startTime = Date.now();
+            currentStep = 0;
+            score = 0;
+            scoreDisplay.textContent = '۰';
+            buildLadder();
+            updateStepDisplay();
+            loadWord();
+        }
+
+        function buildLadder() {
+            const existingSteps = ladder.querySelectorAll('.step');
+            existingSteps.forEach(step => step.remove());
+            for (let i = 0; i < words.length; i++) {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step';
+                stepDiv.id = `step-${i + 1}`;
+                if (i === words.length - 1) {
+                    stepDiv.classList.add('gold');
+                    stepDiv.innerHTML = `<span>🏆 پله آخر</span>`;
+                } else {
+                    stepDiv.innerHTML = `<span>پله ${i + 1}</span>`;
+                }
+                ladder.insertBefore(stepDiv, character);
+            }
+        }
+
+        function updateStepDisplay() { stepDisplay.textContent = `${currentStep}/${words.length}`; }
+
+        function loadWord() {
+            if (currentStep >= words.length) { endGame(); return; }
+            const word = words[currentStep];
+            wordDisplay.textContent = word.en;
+            wordMeaning.textContent = `معنی: ${word.fa}`;
+            feedbackMsg.textContent = '';
+            feedbackMsg.className = 'feedback';
+            questionText.textContent = 'کلمه را با صدای بلند تلفظ کنید';
+            micBtn.textContent = '🎤 ضبط صدا';
+            micBtn.classList.remove('listening');
+            repeatBtn.classList.remove('show');
+            isListening = false;
+            isWrongAnimating = false;
+        }
+
+        function repeatPronunciation() {
+            const word = words[currentStep].en;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function startListening() {
+            if (isListening || isWrongAnimating) return;
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                feedbackMsg.textContent = '⚠️ مرورگر شما از ضبط صدا پشتیبانی نمی‌کند.';
+                feedbackMsg.className = 'feedback wrong-text';
+                return;
+            }
+            if (recognition) recognition.stop();
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.textContent = '🎙️ در حال گوش دادن...';
+                micBtn.classList.add('listening');
+                feedbackMsg.textContent = 'صحبت کنید...';
+                feedbackMsg.className = 'feedback';
+            };
+
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript.toLowerCase().trim();
+                const targetWord = words[currentStep].en.toLowerCase().trim();
+                const cleanSpoken = spokenText.replace(/\s+/g, ' ');
+                const cleanTarget = targetWord.replace(/\s+/g, ' ');
+                if (cleanSpoken.includes(cleanTarget) || cleanTarget.includes(cleanSpoken)) {
+                    handleCorrect(cleanSpoken);
+                } else {
+                    handleWrong(spokenText, targetWord);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                isListening = false;
+                micBtn.textContent = '🎤 ضبط صدا';
+                micBtn.classList.remove('listening');
+                if (event.error === 'not-allowed') {
+                    feedbackMsg.innerHTML = '⚠️ <strong>دسترسی به میکروفون داده نشد!</strong><br>لطفاً فایل را از طریق یک سرور محلی (مانند Live Server) یا آدرس HTTPS باز کنید.';
+                } else if (event.error === 'no-speech') {
+                    feedbackMsg.textContent = '⚠️ صدایی شنیده نشد. دوباره تلاش کنید.';
+                } else {
+                    feedbackMsg.textContent = '⚠️ خطا در ضبط صدا. دوباره تلاش کنید.';
+                }
+                feedbackMsg.className = 'feedback wrong-text';
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.textContent = '🎤 ضبط صدا';
+                micBtn.classList.remove('listening');
+            };
+            recognition.start();
+        }
+
+        function handleCorrect(spokenText) {
+            score += 3;
+            scoreDisplay.textContent = score;
+            feedbackMsg.textContent = `✅ آفرین! تلفظ شما درست بود. (+۳ امتیاز)`;
+            feedbackMsg.className = 'feedback correct-text';
+            const completedStep = document.getElementById(`step-${currentStep + 1}`);
+            if (completedStep) completedStep.classList.add('completed');
+            currentStep++;
+            updateStepDisplay();
+            character.style.transition = 'none';
+            character.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                character.style.transition = 'bottom 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55), transform 0.2s';
+                character.style.transform = 'scale(1)';
+                const bottomPos = (currentStep * stepHeight) + 40;
+                character.style.bottom = `${bottomPos}px`;
+            }, 150);
+            setTimeout(() => {
+                if (currentStep >= words.length) endGame();
+                else loadWord();
+            }, 1500);
+        }
+
+        // پاسخ غلط: تلفظ ۵ باره با سرعت تدریجی + سقوط
+        function handleWrong(spokenText, correctWord) {
+            isWrongAnimating = true;
+            score -= 1;
+            scoreDisplay.textContent = score;
+            feedbackMsg.textContent = `❌ اشتباه! شما گفتید: "${spokenText}" | تلفظ صحیح: ${correctWord} (یک امتیاز منفی)`;
+            feedbackMsg.className = 'feedback wrong-text';
+            repeatBtn.classList.add('show');
+
+            // سرعت‌های تدریجی برای ۵ بار تلفظ
+            const rates = [0.6, 0.7, 0.8, 0.9, 1.0];
+            let count = 0;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const playOne = () => {
+                    if (count >= 5) {
+                        // پس از ۵ بار تلفظ، سقوط
+                        triggerFall();
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(correctWord);
+                    utterance.lang = 'en-US';
+                    utterance.rate = rates[count]; // سرعت تدریجی
+                    utterance.onend = () => {
+                        count++;
+                        // مکث کوتاه بین تلفظ‌ها
+                        setTimeout(playOne, 300);
+                    };
+                    window.speechSynthesis.speak(utterance);
+                };
+                playOne();
+            } else {
+                triggerFall();
+            }
+        }
+
+        function triggerFall() {
+            character.classList.add('falling');
+            setTimeout(() => {
+                character.classList.remove('falling');
+                character.style.transition = 'none';
+                character.style.bottom = '40px';
+                character.style.transform = 'scale(1)';
+                currentStep = 0;
+                updateStepDisplay();
+                const allSteps = ladder.querySelectorAll('.step');
+                allSteps.forEach(step => step.classList.remove('completed'));
+                setTimeout(() => { loadWord(); }, 500);
+            }, 1200);
+        }
+
+        function endGame() {
+            const totalTime = Math.round((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(totalTime / 60);
+            const seconds = totalTime % 60;
+            character.classList.add('celebrating');
+            messageTitle.textContent = '🏆 تبریک! به قله رسیدی! 🏆';
+            messageText.innerHTML = `
+                <div style="text-align:center; font-size:40px; margin:15px 0;">🪙</div>
+                <div class="final-stats">
+                    <p>🥇 <strong>${studentName} عزیز</strong>، توپ طلا به تو تعلق گرفت!</p>
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
+                    <p>⏱️ زمان کل: <span>${minutes} دقیقه و ${seconds} ثانیه</span></p>
+                    <p>⭐ امتیاز نهایی: <span>${score}</span></p>
+                    <p>📊 تعداد کلمات: <span>${words.length}</span></p>
+                </div>
+            `;
+            messageButtons.innerHTML = `<button onclick="location.reload()">🔄 بازی مجدد</button>`;
+            messageOverlay.classList.add('show');
+            playWinSound();
+        }
+
+        function playWinSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const notes = [523, 659, 784, 1047];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.15);
+                    osc.stop(ctx.currentTime + i * 0.15 + 0.3);
+                });
+            } catch (e) { console.log('صدا پخش نشد:', e); }
+        }
+    </script>
+
+</body>
+</html>
